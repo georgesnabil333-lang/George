@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>حاسبة السعرات مع السجل</title>
+    <style>
+        body { font-family: sans-serif; background-image: url(images.png); padding: 20px; display: flex; flex-direction: column; align-items: center; }
+        .container { display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; width: 100%; max-width: 1000px; }
+        .card { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); width: 350px; height: fit-content; }
+        .history-card { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); flex: 1; min-width: 350px; }
+        h2 { text-align: center; color: #333; margin-top: 0; }
+        .input-group { margin-bottom: 12px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; font-size: 14px; }
+        input, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; }
+        button { width: 100%; padding: 12px; background-color: #007bff; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 16px; font-weight: bold; transition: 0.3s; }
+        button:hover { background-color: #0056b3; }
+        
+        /* تصميم الجدول */
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 14px; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: center; }
+        th { background-color: #f8f9fa; color: #333; }
+        tr:nth-child(even) { background-color: #fafafa; }
+        .no-data { text-align: center; color: #888; padding: 20px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="card">
+        <h2>Know Your Diet 🍎</h2>
+        <div class="input-group">
+            <label>الاسم (name):</label>
+            <input type="text" id="name" placeholder="George">
+        </div>
+        <div class="input-group">
+            <label>الوزن (كيلو) weight:</label>
+            <input type="number" id="weight" placeholder="75">
+        </div>
+        <div class="input-group">
+            <label> Heightالطول (سم):</label>
+            <input type="number" id="height" placeholder="175">
+        </div>
+        <div class="input-group">
+            <label>العمر age:</label>
+            <input type="number" id="age" placeholder="25">
+        </div>
+        <div class="input-group">
+            <label> gender الجنس:</label>
+            <select id="gender">
+                <option value="ذكر">MALE</option>
+                <option value="أنثى">FEMALE</option>
+            </select>
+        </div>
+        <div class="input-group">
+            <label>النشاط/Active:</label>
+            <select id="activity">
+                <option value="1.2">خامل</option>
+                <option value="1.375">خفيف</option>
+                <option value="1.55">متوسط</option>
+                <option value="1.725">عالي</option>
+            </select>
+        </div>
+        <button onclick="addResult()">إضافة النتيجة (Add)</button>
+    </div>
+
+    <div class="history-card">
+        <h2>Output Result 📝</h2>
+        <table id="historyTable">
+            <thead>
+                <tr>
+                    <th>الاسم Name</th>
+                    <th>الوزن Weight</th>
+                    <th>الطول Height</th>
+                    <th>السعرات CAL</th>
+                    <th>العمر Age</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody">
+                </tbody>
+        </table>
+        <div id="noData" class="no-data">... No inputs yet</div>
+    </div>
+</div>
+
+<script>
+    function addResult() {
+        // سحب البيانات
+        const name = document.getElementById('name').value || "غير مسمى";
+        const weight = parseFloat(document.getElementById('weight').value);
+        const height = parseFloat(document.getElementById('height').value);
+        const age = parseInt(document.getElementById('age').value);
+        const gender = document.getElementById('gender').value;
+        const activity = parseFloat(document.getElementById('activity').value);
+
+        if (!weight || !height || !age) {
+            alert("برجاء إدخال البيانات الأساسية (الوزن، الطول، العمر)");
+            return;
+        }
+
+        // الحساب
+        let bmr;
+        if (gender === "ذكر") {
+            bmr = (10 * weight) + (6.25 * height) - (5 * age) + 5;
+        } else {
+            bmr = (10 * weight) + (6.25 * height) - (5 * age) - 161;
+        }
+        const tdee = Math.round(bmr * activity);
+
+        // إخفاء رسالة "لا توجد بيانات"
+        document.getElementById('noData').style.display = 'none';
+
+        // إضافة صف جديد للجدول
+        const tableBody = document.getElementById('tableBody');
+        const newRow = tableBody.insertRow(0); // يضيف النتيجة الجديدة في الأعلى
+
+        newRow.innerHTML = `
+            <td>${name}</td>
+            <td>${weight} كجم</td>
+            <td>${height} سم</td>
+            <td style="font-weight:bold; color:#d9534f;">${tdee}</td>
+            <td>${age}</td>
+        `;
+        // مسح الخانات بعد الإضافة (اختياري)
+        document.getElementById('name').value = '';
+        
+    }
+</script>
+
+</body>
+</html>
